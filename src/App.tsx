@@ -13,7 +13,9 @@ import { useLibrary } from './editor/useLibrary';
 import { useProjectFiles } from './editor/useProjectFiles';
 import { useExport } from './editor/useExport';
 import { ProjectSettings, SaveImageDialog } from './editor/ProjectControls';
-import { StudioShell } from './ui';
+import { INTENT_LABELS, type ParsedPrompt } from './prompt';
+import type { Scene } from './domain/scene';
+import { PromptComposerDialog, StudioShell } from './ui';
 import './editor/feedback.css';
 
 export function App() {
@@ -25,6 +27,7 @@ export function App() {
   const preset = getPreset(scene.presetId);
   const selected = scene.elements.find(el => el.id === selectedId) ?? null;
   const [safeZone, setSafeZone] = useState(false);
+  const [promptOpen, setPromptOpen] = useState(false);
   const [editRequest, setEditRequest] = useState<{ id: string; nonce: number }>();
   const [toast, setToast] = useState<{ text: string; undoRevision?: number }>();
   const notify = useCallback((text: string) => setToast({ text }), []);
@@ -51,6 +54,16 @@ export function App() {
     const template = library.templates.find(item => item.id === id);
     if (template) actions.loadTemplate(template);
   }
+  function applyPromptScene(nextScene: Scene, parsed: ParsedPrompt) {
+    editor.execute(() => nextScene);
+    editor.select(null);
+    setPromptOpen(false);
+    const ratio = getPreset(nextScene.presetId).ratioLabel;
+    const text = parsed.unsupportedSizeNote
+      ? 'ສ້າງໂປສເຕີແລ້ວ (' + ratio + ') · ' + parsed.unsupportedSizeNote
+      : 'ສ້າງໂປສເຕີ ' + INTENT_LABELS[parsed.intent] + ' (' + ratio + ') ແລ້ວ';
+    setToast({ text, undoRevision: useEditor.getState().revision });
+  }
   const replaceImage = (id: string) => files.chooseImage({ kind: 'image', id });
   const inspect = {
     preset, background: scene.background, onChangePreset: changePreset,
@@ -71,6 +84,7 @@ export function App() {
       redo={editor.future.length ? editor.redo : undefined} saveStatus={draftLabels[status]}
       selectedElement={selected} onEditText={id => setEditRequest(old => ({ id, nonce: (old?.nonce ?? 0) + 1 }))}
       onReplaceImage={replaceImage} onAddBadge={actions.addBadge} onAddQr={actions.addQr}
+      onOpenPrompt={() => setPromptOpen(true)}
       onMoveLayer={actions.moveLayer} onDuplicateElement={actions.duplicate} onDeleteElement={actions.remove}
       inspector={<LiveInspector {...inspect}/>}
       canvasInspector={<InspectorPanel {...inspect} selectedElement={null}/>}
@@ -120,6 +134,13 @@ export function App() {
         {status === 'unavailable' && <button onClick={() => window.dispatchEvent(new Event('retry-draft'))}>ລອງອີກຄັ້ງ</button>}
       </span>
     </div>}
+    <PromptComposerDialog
+      open={promptOpen}
+      initialPresetId={scene.presetId}
+      brandKit={library.brand}
+      onClose={() => setPromptOpen(false)}
+      onGenerate={applyPromptScene}
+    />
     {output.modal && <SaveImageDialog url={output.modal} close={output.closeModal}/>}
     {toast && <div className="toast-banner" role="status">{toast.text}
       {toast.undoRevision === revision && <button onClick={() => { editor.undo(); setToast(undefined); }}>ຍ້ອນຄືນ</button>}

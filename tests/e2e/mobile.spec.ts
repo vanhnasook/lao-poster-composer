@@ -108,3 +108,41 @@ test('uploads an image and exports cleanly on mobile viewports including iOS Web
   expect(shared[0].type).toBe('image/png')
   expect(shared[0].size).toBeGreaterThan(10_000)
 })
+
+test('creates and exports a poster from a Lao prompt on mobile via the Add sheet', async ({ page }) => {
+  await page.addInitScript(() => {
+    const state = window as unknown as { __shared: { name: string; type: string; size: number }[] }
+    state.__shared = []
+    Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true })
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: async (data: { files: File[] }) => {
+        state.__shared.push(...data.files.map((file) => ({ name: file.name, type: file.type, size: file.size })))
+      },
+    })
+  })
+
+  await openPoster(page)
+  const tools = page.getByRole('navigation', { name: 'ເຄື່ອງມືແຕ່ງໂປສເຕີ' })
+  await tools.getByRole('button', { name: 'ເພີ່ມ', exact: true }).tap()
+  await page.locator('[data-studio-panel="add"]').getByRole('button', { name: /ພິມສ້າງໂປສເຕີ/ }).tap()
+
+  const dialog = page.getByRole('dialog', { name: /ພິມສ້າງໂປສເຕີ/ })
+  await expect(dialog).toBeVisible()
+  const textarea = dialog.getByRole('textbox', { name: 'ພິມລາຍລະອຽດໂປສເຕີພາສາລາວ' })
+  await expect(textarea).toHaveCSS('font-size', '16px')
+
+  await dialog.getByRole('button', { name: 'ຮັບສະໝັກງານ' }).tap()
+  await dialog.getByRole('button', { name: 'ສ້າງໂປສເຕີ' }).tap()
+  await expect(dialog).toBeHidden()
+
+  await expect(page.locator('.studio-stage-dimensions')).toHaveText('1080 × 1350')
+  await expect(page.locator(artboardSelector).locator('[data-element-id="el-price"]')).toContainText('3,500,000 ₭')
+
+  await page.getByRole('button', { name: exportButtonName }).tap()
+  await expect(page.locator('.toast-banner')).toContainText('ສຳເລັດ')
+  const shared = await page.evaluate(() => (window as unknown as { __shared: { name: string; type: string; size: number }[] }).__shared)
+  expect(shared).toHaveLength(1)
+  expect(shared[0].name).toBe('lao-poster-2160x2700.png')
+  expect(shared[0].type).toBe('image/png')
+})

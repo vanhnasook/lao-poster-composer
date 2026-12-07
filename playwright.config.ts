@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test'
 
 const baseURL = 'http://127.0.0.1:4197'
 const desktopViewport = { width: 1440, height: 900 }
-const desktopExportSpecs = ['**/export.spec.ts', '**/parity.spec.ts', '**/delivery.spec.ts', '**/upload.spec.ts', '**/storage.spec.ts']
+const desktopExportSpecs = ['**/export.spec.ts', '**/parity.spec.ts', '**/delivery.spec.ts', '**/upload.spec.ts', '**/storage.spec.ts', '**/prompt.spec.ts']
 
 export default defineConfig({
   testDir: './tests/e2e',

@@ -1,11 +1,11 @@
-import { LayoutTemplate, Maximize, Minus, Plus, Redo2, Settings2, Undo2 } from 'lucide-react';
+import { LayoutTemplate, Maximize, Minus, Plus, Redo2, Settings2, Sparkles, Undo2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { FACEBOOK_PRESETS } from '../domain/presets';
 import type { CanvasPreset, CanvasPresetId } from '../domain/poster';
 import { PRESET_LABELS } from './studioPresets';
 
 export function StudioToolbar({
-  preset, onChangePreset, exportControls, saveStatus, undo, redo, drawerOpen, drawerId, onOpenDrawer, onAdd, onSettings,
+  preset, onChangePreset, exportControls, saveStatus, undo, redo, drawerOpen, drawerId, onOpenDrawer, onAdd, onOpenPrompt, onSettings,
 }: {
   preset: CanvasPreset;
   onChangePreset: (id: CanvasPresetId) => void;
@@ -17,6 +17,7 @@ export function StudioToolbar({
   drawerId: string;
   onOpenDrawer: (trigger: HTMLElement) => void;
   onAdd: (trigger: HTMLElement) => void;
+  onOpenPrompt?: (trigger: HTMLElement) => void;
   onSettings?: (trigger: HTMLElement) => void;
 }) {
   return (
@@ -39,6 +40,12 @@ export function StudioToolbar({
         <button type="button" className="studio-button studio-top-add" onClick={(event) => onAdd(event.currentTarget)}>
           <Plus size={19} aria-hidden="true" /> ເພີ່ມ
         </button>
+        {onOpenPrompt && (
+          <button type="button" className="studio-button studio-prompt-trigger" aria-label="ພິມສ້າງໂປສເຕີ"
+            title="ພິມສ້າງໂປສເຕີ" onClick={(event) => onOpenPrompt(event.currentTarget)}>
+            <Sparkles size={18} aria-hidden="true" /> <span>ພິມສ້າງໂປສເຕີ</span>
+          </button>
+        )}
       </div>
       <div className="studio-top-end">
         {saveStatus && <div className="studio-saved" role="status">{saveStatus}</div>}

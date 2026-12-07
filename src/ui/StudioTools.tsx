@@ -1,19 +1,26 @@
 import type { ReactNode } from 'react';
 import {
-  ArrowDown, ArrowUp, Copy, ImagePlus, Pencil, QrCode, Tag, Trash2,
+  ArrowDown, ArrowUp, Copy, ImagePlus, Pencil, QrCode, Sparkles, Tag, Trash2,
 } from 'lucide-react';
 import type { PosterElement } from '../types/poster';
 
 const SHOP_BADGES = ['ສົ່ງຟຣີ', 'ຂາຍດີ', 'ສິນຄ້າໃໝ່', 'ຮັບໂອນ BCEL One'];
 
-export function AddPanel({ tools, onUseTool, onAddBadge, onAddQr }: {
+export function AddPanel({ tools, onUseTool, onAddBadge, onAddQr, onOpenPrompt }: {
   tools?: ReactNode;
   onUseTool: () => void;
   onAddBadge: (label: string) => void;
   onAddQr: () => void;
+  onOpenPrompt?: () => void;
 }) {
   return (
     <div className="studio-panel-stack">
+      {onOpenPrompt && (
+        <button type="button" className="studio-button studio-button-primary studio-add-prompt" onClick={onOpenPrompt}>
+          <Sparkles size={18} aria-hidden="true" />
+          ພິມສ້າງໂປສເຕີ (Prompt)
+        </button>
+      )}
       {tools && (
         <div className="studio-tool-grid" onClick={(event) => {
           const button = (event.target as Element).closest('button');

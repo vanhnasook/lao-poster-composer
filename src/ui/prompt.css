@@ -1,0 +1,326 @@
+.prompt-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: rgba(17, 38, 38, 0.56);
+  backdrop-filter: blur(4px);
+}
+
+.prompt-dialog {
+  --studio-ink: #172b2a;
+  --studio-muted: #526967;
+  --studio-line: #d8e3e0;
+  --studio-paper: #ffffff;
+  --studio-soft: #f0f6f4;
+  --studio-accent: #13665b;
+  --studio-accent-dark: #0c5047;
+  --studio-focus: #137f70;
+  display: flex;
+  flex-direction: column;
+  width: min(640px, 100%);
+  max-height: min(88dvh, 780px);
+  border-radius: 16px;
+  border: 1px solid var(--studio-line);
+  background: var(--studio-paper);
+  color: var(--studio-ink);
+  box-shadow: 0 24px 48px rgba(15, 33, 32, 0.28);
+  overflow: hidden;
+}
+
+.prompt-dialog :is(button, input, textarea):focus-visible {
+  outline: 2px solid var(--studio-focus);
+  outline-offset: 2px;
+}
+
+.prompt-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 16px 12px 20px;
+  border-bottom: 1px solid var(--studio-line);
+}
+
+.prompt-header-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.prompt-header-copy h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.prompt-header-copy p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--studio-muted);
+}
+
+.prompt-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 20px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+
+.prompt-section-label {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--studio-ink);
+}
+
+.prompt-samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.prompt-sample-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--studio-line);
+  border-radius: 999px;
+  background: var(--studio-soft);
+  color: var(--studio-ink);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.prompt-sample-chip:hover {
+  background: #e2f1ed;
+  border-color: #9ccdc3;
+  color: var(--studio-accent-dark);
+}
+
+.prompt-textarea {
+  width: 100%;
+  min-height: 108px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--studio-line);
+  border-radius: 12px;
+  background: var(--studio-paper);
+  color: var(--studio-ink);
+  font-family: 'Noto Sans Lao', 'Noto Sans Lao Looped', sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  letter-spacing: 0;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.prompt-textarea:focus {
+  border-color: var(--studio-accent);
+}
+
+.prompt-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.prompt-preset-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 1px solid var(--studio-line);
+  border-radius: 10px;
+  background: var(--studio-paper);
+  color: var(--studio-ink);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.prompt-preset-btn small {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--studio-muted);
+}
+
+.prompt-preset-btn[aria-pressed='true'] {
+  background: #e2f1ed;
+  border-color: var(--studio-accent);
+  color: var(--studio-accent-dark);
+}
+
+.prompt-warning {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #f59e0b;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.prompt-brand-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--studio-line);
+  border-radius: 10px;
+  background: #f8fbfa;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.prompt-brand-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--studio-accent);
+  flex: none;
+}
+
+.prompt-brand-toggle small {
+  display: block;
+  font-weight: 400;
+  color: var(--studio-muted);
+}
+
+.prompt-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid #cde1dc;
+  background: #f4faf8;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.prompt-preview-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.prompt-preview-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #dff0ec;
+  color: var(--studio-accent-dark);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.prompt-preview-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+
+.prompt-preview-list strong {
+  color: var(--studio-accent-dark);
+}
+
+.prompt-preview-old {
+  text-decoration: line-through;
+  color: var(--studio-muted);
+  margin-inline-end: 6px;
+}
+
+.prompt-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 20px max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--studio-line);
+  background: var(--studio-paper);
+}
+
+.prompt-footer .studio-button-primary {
+  color: #ffffff;
+  background: var(--studio-accent);
+  border-color: var(--studio-accent);
+}
+
+.prompt-footer .studio-button-primary:hover:not(:disabled) {
+  background: var(--studio-accent-dark);
+}
+
+.studio-prompt-trigger {
+  background: #e2f1ed;
+  border-color: #9ccdc3;
+  color: var(--studio-accent-dark);
+}
+
+.studio-add-prompt {
+  width: 100%;
+}
+
+@media (max-width: 767px) {
+  .prompt-backdrop {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .prompt-dialog {
+    width: 100%;
+    max-height: 94dvh;
+    border-radius: 16px 16px 0 0;
+    border-bottom: 0;
+  }
+
+  .prompt-header {
+    padding: 14px 12px 10px 16px;
+  }
+
+  .prompt-body {
+    padding: 12px 16px;
+  }
+
+  .prompt-footer {
+    padding: 10px 16px max(12px, env(safe-area-inset-bottom));
+  }
+
+  .prompt-footer > button {
+    flex: 1;
+  }
+
+  .studio-prompt-trigger {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .studio-prompt-trigger span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

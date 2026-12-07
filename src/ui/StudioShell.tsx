@@ -25,6 +25,7 @@ export interface StudioShellProps extends BrandKitActions, TemplateActions, Sele
   addTools?: ReactNode;
   onAddBadge: (label: string) => void;
   onAddQr: () => void;
+  onOpenPrompt?: () => void;
   selectedElement?: PosterElement | null;
 }
 
@@ -53,7 +54,7 @@ function subscribeToMobile(listener: () => void) {
 export function StudioShell(props: StudioShellProps) {
   const {
     preset, renderStage, inspector, canvasInspector, settings, exportControls, saveStatus, stageTools, addTools,
-    onChangePreset, undo, redo, onAddBadge, onAddQr, selectedElement, onEditText, onReplaceImage,
+    onChangePreset, undo, redo, onAddBadge, onAddQr, onOpenPrompt, selectedElement, onEditText, onReplaceImage,
     onMoveLayer, onDuplicateElement, onDeleteElement, onLoadTemplate, onLoadCustomTemplate,
   } = props;
   const [panel, setPanel] = useState<Panel | null>(null);
@@ -124,6 +125,7 @@ export function StudioShell(props: StudioShellProps) {
       <StudioToolbar preset={preset} onChangePreset={selectPreset} exportControls={exportControls}
         saveStatus={saveStatus} undo={undo} redo={redo} drawerOpen={libraryOpen} drawerId={id + '-library'}
         onOpenDrawer={(trigger) => openPanel(library, trigger)} onAdd={(trigger) => openPanel('add', trigger)}
+        onOpenPrompt={onOpenPrompt ? () => { setPanel(null); onOpenPrompt(); } : undefined}
         onSettings={settings ? (trigger) => openPanel('settings', trigger) : undefined} />
       <div className="studio-workspace">
         <aside className="studio-panel studio-library" id={id + '-library'} aria-labelledby={id + '-library-title'}
@@ -199,7 +201,8 @@ export function StudioShell(props: StudioShellProps) {
               {panel === 'settings' ? settings : (
                 <AddPanel tools={addTools} onUseTool={closePanel}
                   onAddBadge={(label) => { onAddBadge(label); closePanel(); }}
-                  onAddQr={() => { onAddQr(); closePanel(); }} />
+                  onAddQr={() => { onAddQr(); closePanel(); }}
+                  onOpenPrompt={onOpenPrompt ? () => { setPanel(null); onOpenPrompt(); } : undefined} />
               )}
             </div>
           </section>
