@@ -1,0 +1,53 @@
+{
+  "name": "lao-poster-composer",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "lint": "oxlint",
+    "typecheck": "tsc -b",
+    "preview": "vite preview",
+    "build:preview": "vite build --outDir node_modules/.cache/lao-poster-composer/preview --emptyOutDir",
+    "preview:local": "vite preview --host 127.0.0.1 --port 4187 --strictPort --outDir node_modules/.cache/lao-poster-composer/preview",
+    "build:e2e": "vite build --outDir node_modules/.cache/lao-poster-composer/e2e --emptyOutDir",
+    "preview:e2e": "vite preview --host 127.0.0.1 --port 4197 --strictPort --outDir node_modules/.cache/lao-poster-composer/e2e",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource/noto-sans-lao": "^5.3.1",
+    "@fontsource/noto-sans-lao-looped": "^5.3.1",
+    "@fontsource/noto-serif-lao": "^5.3.1",
+    "@fontsource/phetsarath": "^5.3.1",
+    "html-to-image": "^1.11.13",
+    "idb": "^8.0.4",
+    "lucide-react": "^1.88.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
+  },
+  "overrides": {
+    "workbox-build@7.4.1": {
+      "glob": "^15.0.2"
+    }
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.6",
+    "@types/pngjs": "^6.0.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "oxlint": "^1.94.0",
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}

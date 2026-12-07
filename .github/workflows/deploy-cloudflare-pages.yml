@@ -1,0 +1,95 @@
+name: Deploy Cloudflare Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      ci_run_id:
+        description: Successful CI run ID for this main commit
+        required: true
+        type: string
+      target:
+        description: Cloudflare Pages deployment target
+        required: true
+        type: choice
+        options:
+          - preview
+          - production
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: cloudflare-pages-${{ inputs.target }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify the exact main-branch CI run
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_RUN_ID: ${{ inputs.ci_run_id }}
+        run: |
+          [[ "$GITHUB_REF" == refs/heads/main ]]
+          [[ "$CI_RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
+            -f head_sha="$GITHUB_SHA" -f branch=main -f event=push -f status=success \
+            --method GET --paginate \
+            | jq -es --arg id "$CI_RUN_ID" --arg sha "$GITHUB_SHA" \
+                'any(.[].workflow_runs[]; (.id | tostring) == $id and .head_sha == $sha and .conclusion == "success")'
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: ${{ inputs.target }}
+    steps:
+      - name: Read reviewed configuration
+        shell: bash
+        env:
+          TARGET: ${{ inputs.target }}
+          PRODUCTION_ENABLED: ${{ vars.CF_PAGES_PRODUCTION_ENABLED }}
+        run: |
+          if [[ "$TARGET" == production && "$PRODUCTION_ENABLED" != true ]]; then
+            echo "::error::Enable CF_PAGES_PRODUCTION_ENABLED only after configuring the protected production environment."
+            exit 1
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26.4.0'
+      - uses: actions/download-artifact@v4
+        with:
+          name: cloudflare-pages-${{ github.sha }}
+          run-id: ${{ inputs.ci_run_id }}
+          github-token: ${{ github.token }}
+          path: release
+      - name: Upload tested artifact to Cloudflare Pages
+        shell: bash
+        env:
+          TARGET: ${{ inputs.target }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_PAGES_PROJECT_NAME: ${{ vars.CF_PAGES_PROJECT_NAME }}
+        run: |
+          test -s release/dist/_headers
+          test -s release/dist/index.html
+          test -s release/bundle-bytes.json
+          : "${CLOUDFLARE_API_TOKEN:?Set the environment secret}"
+          : "${CLOUDFLARE_ACCOUNT_ID:?Set the environment secret}"
+          : "${CF_PAGES_PROJECT_NAME:?Set the environment variable}"
+          [[ "$CF_PAGES_PROJECT_NAME" =~ ^[a-z0-9][a-z0-9-]*$ ]]
+          [[ "$CLOUDFLARE_ACCOUNT_ID" =~ ^[0-9a-fA-F]{32}$ ]]
+          curl --fail --silent --show-error --max-time 30 \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$CF_PAGES_PROJECT_NAME" \
+            | jq -e '.success and .result.production_branch == "main" and .result.source == null'
+          branch=phase5-preview
+          if [[ "$TARGET" == production ]]; then
+            branch=main
+          fi
+          npx --yes wrangler@4.171.0 pages deploy release/dist \
+            --project-name="$CF_PAGES_PROJECT_NAME" --branch="$branch" --commit-hash="$GITHUB_SHA"

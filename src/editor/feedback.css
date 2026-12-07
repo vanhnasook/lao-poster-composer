@@ -1,0 +1,12 @@
+.save-image-dialog[open] {
+  inset: 0; margin: 0; width: 100%; max-width: none; height: 100dvh; max-height: none;
+  box-sizing: border-box; padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .75rem;
+  background: #172526; border: 0; color: white;
+}
+.save-image-dialog p { margin: 0; }
+.save-image-dialog img { display: block; min-height: 0; max-width: 100%; flex: 0 1 auto; object-fit: contain; -webkit-touch-callout: default; }
+.editor-busy { position: fixed; inset: 0; display: grid; place-items: center; z-index: 2100; background: #11262655; }
+.editor-busy span { background: white; color: #183632; padding: 1rem 1.5rem; border-radius: .75rem; }
+.toast-banner button { font: inherit; padding: 0 .4em; min-height: 44px; color: #a7f3d0; border: 0; background: transparent; cursor: pointer; }
+@media (max-width: 767px) { .toast-banner { bottom: calc(82px + env(safe-area-inset-bottom)); max-width: calc(100% - 16px); width: max-content; } }

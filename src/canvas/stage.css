@@ -1,0 +1,189 @@
+.canvas-viewport.poster-stage-viewport {
+  isolation: isolate;
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+  touch-action: none;
+}
+
+.poster-stage-viewport .canvas-scaled-wrapper {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 0;
+}
+
+.poster-stage-viewport .poster-artboard {
+  overflow: hidden;
+  transform-origin: top left;
+  user-select: none;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+}
+
+.poster-background-image,
+.poster-resolved-image,
+.poster-image-error,
+.poster-text-view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.poster-resolved-image { display: block; pointer-events: none; }
+
+.poster-image-error {
+  display: grid;
+  place-items: center;
+  background: #f8fafc;
+  color: #7c2d12;
+  font: 600 24px "Noto Sans Lao", sans-serif;
+}
+
+.poster-text-line,
+.poster-text-strike {
+  position: absolute;
+  display: block;
+  white-space: pre;
+}
+
+.poster-text-strike { background: currentColor; }
+
+.poster-inline-textarea {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  outline: 0;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  background: transparent;
+  border-radius: 0;
+  resize: none;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  user-select: text;
+}
+.poster-inline-textarea::selection { background: #93c5fd66; color: transparent; }
+
+.poster-selection-overlay,
+.poster-stage-guides {
+  position: absolute;
+  z-index: 200;
+  pointer-events: none;
+}
+
+.poster-selection-overlay {
+  box-sizing: border-box;
+  border: solid #2563eb;
+}
+
+.poster-stage-viewport .poster-resize-target {
+  pointer-events: auto;
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  transform: none;
+  padding: 0;
+  touch-action: none;
+}
+
+.poster-resize-target span {
+  display: block;
+  box-sizing: border-box;
+  border: solid #2563eb;
+  border-radius: 50%;
+  background: #fff;
+  pointer-events: none;
+}
+
+.poster-stage-guides { inset: 0; z-index: 201; }
+
+.poster-safe-side, .poster-snap-x, .poster-snap-y { position: absolute; }
+.poster-safe-left { border-left-style: dashed; }
+.poster-safe-right { border-right-style: dashed; }
+.poster-safe-top { border-top-style: dashed; }
+.poster-safe-bottom { border-bottom-style: dashed; }
+.poster-snap-x, .poster-snap-y { background: #ec4899; }
+.poster-snap-x { top: 0; bottom: 0; }
+.poster-snap-y { left: 0; right: 0; }
+
+.poster-text-sheet {
+  position: fixed;
+  z-index: 1100;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 560px);
+  max-height: 65dvh;
+  box-sizing: border-box;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+  color: #0f172a;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -12px 40px #0f172a33;
+  font-family: "Noto Sans Lao", sans-serif;
+}
+
+.poster-text-sheet-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.poster-text-sheet textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 88px;
+  padding: 8px 12px;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+  font: 400 16px/1.5 "Noto Sans Lao", sans-serif;
+  color: inherit;
+  background: #fff;
+  resize: vertical;
+}
+
+.poster-text-sheet button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0 12px;
+  color: #0f172a;
+  background: #f8fafc;
+  font: inherit;
+  cursor: pointer;
+}
+
+.poster-text-sheet-heading button {
+  color: #fff;
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+.poster-text-snippets {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 2px;
+}
+.poster-text-snippets button { flex-shrink: 0; }

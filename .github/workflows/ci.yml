@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26.4.0'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm exec -- tsc -b
+      - run: npm test
+      - run: npm exec -- vite build
+      - run: npm audit --omit=dev --audit-level=high
+      - name: Check deployment files and record bundle bytes
+        shell: bash
+        run: |
+          cmp public/_headers dist/_headers
+          test -s dist/index.html
+          test -s dist/sw.js
+          test -s dist/manifest.webmanifest
+          node --input-type=module <<'NODE' | tee bundle-bytes.json
+          import { readdirSync, statSync } from 'node:fs';
+          import { extname, join } from 'node:path';
+
+          const totals = { js: { files: 0, bytes: 0 }, css: { files: 0, bytes: 0 }, woff2: { files: 0, bytes: 0 } };
+          for (const file of readdirSync('dist', { recursive: true })) {
+            const extension = extname(file).slice(1);
+            if (!Object.hasOwn(totals, extension)) continue;
+            const stat = statSync(join('dist', file));
+            if (!stat.isFile()) continue;
+            totals[extension].files += 1;
+            totals[extension].bytes += stat.size;
+          }
+          for (const [extension, total] of Object.entries(totals)) {
+            if (!total.bytes) throw new Error(`No .${extension} assets in dist`);
+          }
+          console.log(JSON.stringify(totals, null, 2));
+          NODE
+      - run: npm exec -- playwright install --with-deps chromium firefox webkit
+      - run: npm run test:e2e
+        env:
+          E2E_USE_DIST: '1'
+      - name: Upload tested Pages artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloudflare-pages-${{ github.sha }}
+          path: |
+            dist/
+            bundle-bytes.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload Playwright failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-failure-${{ github.sha }}
+          path: node_modules/.cache/lao-poster-composer/playwright-results/
+          if-no-files-found: ignore
+          retention-days: 7
